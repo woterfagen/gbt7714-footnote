@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "GB/T 7714-2015 脚注",
+  "version": "1.0.1",
+  "description": "按 GB/T 7714—2015（注释，双语）样式，根据 Zotero 文献条目信息生成脚注；支持条目右键菜单、工具菜单和“创建引注/参考文献表”对话框。",
+  "author": "woterfagen",
+  "applications": {
+    "zotero": {
+      "id": "gbt7714-footnote@zotero.local",
+      "strict_min_version": "7.0",
+      "strict_max_version": "11.*"
+    }
+  }
+}

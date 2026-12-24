@@ -1,11 +1,11 @@
 /* global Zotero, Services */
 
 var PLUGIN_ID = "gbt7714-footnote@zotero.local";
-var STYLE_FILE = "gb-t-7714-2015-note-zh.csl";
-var STYLE_ID = "https://zotero-chinese.com/styles/GB-T-7714—2015（注释，双语）";
-var STYLE_TITLE = "GB/T 7714—2015（注释，双语）";
+var STYLE_FILE = "gb-t-7714-2025-note-zh.csl";
+var STYLE_ID = "https://zotero.local/styles/gb-t-7714-2025-note-zh";
+var STYLE_TITLE = "GB/T 7714—2025（注释，双语·纸本优先）";
 var STYLE_LOCALE = "zh-CN";
-var TITLE = "GB/T 7714-2015 脚注";
+var TITLE = "GB/T 7714-2025 脚注";
 
 var XHTML_NS = "http://www.w3.org/1999/xhtml";
 
@@ -138,15 +138,20 @@ function findOurStyle() {
 
 async function getNoteStyle() {
   await Zotero.Styles.init();
-  let style = findOurStyle();
-  if (style) return style;
 
+  // 每次启动都覆盖安装插件自带的样式，确保插件升级后 CSL 也跟着更新。
   let csl = await Zotero.File.getResourceAsync(rootURI + STYLE_FILE);
   if (!csl) {
     throw new Error("找不到插件内置的 CSL 样式文件：" + STYLE_FILE);
   }
-  await Zotero.Styles.install({ string: csl }, STYLE_TITLE, true, { replace: true });
-  style = findOurStyle();
+  try {
+    await Zotero.Styles.install({ string: csl }, STYLE_TITLE, true, { replace: true });
+  } catch (e) {
+    // 安装失败时仍尝试使用已安装的旧版，至少让复制功能可用。
+    logError(e);
+  }
+
+  let style = findOurStyle();
   if (!style) {
     // 最后兜底：任何 GB/T 7714 注释样式
     style = Zotero.Styles.getVisible().find(
@@ -154,7 +159,7 @@ async function getNoteStyle() {
     );
   }
   if (!style) {
-    throw new Error("无法安装 GB/T 7714-2015 注释样式");
+    throw new Error("无法安装 GB/T 7714-2025 注释样式");
   }
   return style;
 }
@@ -578,7 +583,7 @@ async function injectBibliographyWindow(win) {
 
     let hint = doc.createElementNS(XHTML_NS, "label");
     hint.textContent =
-      "使用内置《GB/T 7714—2015（注释，双语）》样式；点击按钮会同步把上方样式切换为该样式。输出为纯文本，每条脚注不带编号，直接粘贴到 Word 脚注即可。";
+      "使用内置《GB/T 7714—2025（注释，双语·纸本优先）》样式：图书等纸本默认不再因网址追加 /OL；仅网站、网页、数据集、预印本等自动按电子资源处理。电子图书/期刊需在条目的“其他 / Extra”中加一行 Medium: OL 才会输出 /OL。输出为纯文本，每条脚注不带编号，直接粘贴到 Word 脚注即可。";
     hint.style.fontSize = "12px";
     hint.style.opacity = "0.8";
     hint.style.whiteSpace = "normal";
@@ -587,7 +592,7 @@ async function injectBibliographyWindow(win) {
 
     let button = doc.createXULElement("button");
     button.id = DIALOG_BUTTON_ID;
-    button.setAttribute("label", "复制 GB/T 7714-2015 脚注");
+    button.setAttribute("label", "复制 GB/T 7714-2025 脚注");
     button.style.marginTop = "6px";
     button.addEventListener("command", () => {
       onDialogCopy(win, button, checkbox).catch((e) => handleError(win, e));
